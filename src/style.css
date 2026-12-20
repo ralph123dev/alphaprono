@@ -108,6 +108,21 @@ a {
     padding: 64px 20px 0;
 }
 
+.bot-page {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+}
+
+.bot-page p {
+    margin: 0;
+    color: var(--tx);
+    font-size: 32px;
+    font-weight: 800;
+}
+
 .banner {
     display: flex;
     gap: 12px;
@@ -740,9 +755,22 @@ a {
     scrollbar-color: var(--ac) var(--ln);
 }
 
-.proofs a {
+.proof-item {
     flex: 0 0 clamp(150px, 22vw, 205px);
     scroll-snap-align: start;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: zoom-in;
+}
+
+.proof-item:focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 4px;
+    border-radius: 8px;
 }
 
 .proofs img {
@@ -1050,6 +1078,55 @@ a {
     color: var(--mu);
 }
 
+.ticket-modal {
+    position: relative;
+    display: flex;
+    width: min(100%, 900px);
+    max-height: 94vh;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px;
+    overflow: hidden;
+    border: 1px solid var(--ln);
+    border-radius: 8px;
+    color: var(--tx);
+    background: var(--bg);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .32);
+    animation: notice-appear 180ms ease-out both;
+}
+
+.ticket-modal-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-right: 42px;
+}
+
+.ticket-modal-heading .social-eyebrow {
+    margin-bottom: 4px;
+    color: var(--ac);
+}
+
+.ticket-modal-heading h2 {
+    font-size: 20px;
+}
+
+.ticket-modal .notice-close {
+    top: 20px;
+    right: 20px;
+}
+
+.ticket-preview {
+    display: block;
+    width: 100%;
+    max-height: calc(94vh - 100px);
+    min-height: 0;
+    object-fit: contain;
+    border-radius: 4px;
+    background: #f5f6f5;
+}
+
 @keyframes notice-appear {
     from { opacity: 0; transform: translateY(8px) scale(.98); }
     to { opacity: 1; transform: translateY(0) scale(1); }
@@ -1214,6 +1291,10 @@ a {
 }
 
 @media (max-width: 480px) {
+    .bot-page p {
+        font-size: 27px;
+    }
+
     .hero {
         gap: 28px;
         padding-top: 56px;
@@ -1283,6 +1364,20 @@ a {
 
     .notice-modal {
         padding: 32px 22px 24px;
+    }
+
+    .ticket-modal {
+        max-height: 90dvh;
+        padding: 14px;
+    }
+
+    .ticket-preview {
+        max-height: calc(90dvh - 84px);
+    }
+
+    .ticket-modal .notice-close {
+        top: 12px;
+        right: 12px;
     }
 
     .banner {

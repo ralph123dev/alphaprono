@@ -29,7 +29,7 @@ const DATA = {
     ],
 };
 
-const NAV = [["Accueil", "#top"], ["Coupons", "#coupons"], ["Montante", "#montante"], ["VIP", "#vip-du-jour"], ["Résultats", "#resultats"], ["Tarifs", "#tarifs"]];
+const NAV = [["Accueil", "#top"], ["Coupons", "#coupons"], ["Montante", "#montante"], ["VIP", "#vip-du-jour"], ["Résultats", "#resultats"], ["Tarifs", "#tarifs"], ["Bot", "#bot"]];
 const VIP_COUPONS = [
     { sport: "Football", image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=720&q=80" },
     { sport: "Basketball", image: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=720&q=80" },
@@ -101,7 +101,9 @@ function CountUp({ value, decimals = 0, suffix = "" }) {
 export function Alphaprono() {
     const [bannerOpen, setBannerOpen] = useState(true);
     const [menu, setMenu] = useState(false);
+    const [currentHash, setCurrentHash] = useState(() => window.location.hash);
     const [planNoticeOpen, setPlanNoticeOpen] = useState(false);
+    const [selectedProof, setSelectedProof] = useState(null);
     const proofsRef = useRef(null);
     const [adult, setAdult] = useState(() => {
         try { return localStorage.getItem("ap_18") === "1"; } catch { return false; }
@@ -137,18 +139,31 @@ export function Alphaprono() {
     const pct = Math.round((montante.current / montante.goal) * 100);
 
     useEffect(() => {
-        if (!planNoticeOpen) return undefined;
+        const syncHash = () => setCurrentHash(window.location.hash);
+        window.addEventListener("hashchange", syncHash);
+        return () => window.removeEventListener("hashchange", syncHash);
+    }, []);
+
+    useEffect(() => {
+        if (!planNoticeOpen && !selectedProof) return undefined;
         const closeOnEscape = (event) => {
-            if (event.key === "Escape") setPlanNoticeOpen(false);
+            if (event.key === "Escape") {
+                setPlanNoticeOpen(false);
+                setSelectedProof(null);
+            }
         };
         window.addEventListener("keydown", closeOnEscape);
         return () => window.removeEventListener("keydown", closeOnEscape);
-    }, [planNoticeOpen]);
+    }, [planNoticeOpen, selectedProof]);
 
     useEffect(() => {
         const timer = window.setInterval(() => setDateInfo(getDateInfo()), 60_000);
         return () => window.clearInterval(timer);
     }, []);
+
+    if (currentHash === "#bot") {
+        return <main className="ap bot-page" data-theme={theme || undefined}><p>En cours de développement...</p></main>;
+    }
 
     return (
         <div className="ap" id="top" data-theme={theme || undefined}>
@@ -221,7 +236,7 @@ export function Alphaprono() {
 
                 <section className="wrap">
                     <div className="proofs-heading"><div><h2 className="h2">Tickets validés</h2><p className="sub">Quelques preuves de tickets acceptés.</p></div><div className="proof-controls"><button type="button" aria-label="Tickets précédents" onClick={() => proofsRef.current?.scrollBy({ left: -240, behavior: "smooth" })}><i className="bi bi-chevron-left" aria-hidden="true" /></button><button type="button" aria-label="Tickets suivants" onClick={() => proofsRef.current?.scrollBy({ left: 240, behavior: "smooth" })}><i className="bi bi-chevron-right" aria-hidden="true" /></button></div></div>
-                    <div className="proofs" ref={proofsRef}>{DATA.proofs.map((proof, index) => <a key={`${proof.label}-${index}`} href={proof.src} target="_blank" rel="noopener"><img src={proof.src} alt={proof.label || `Ticket ${index + 1}`} loading="lazy" /><span>{proof.label}</span></a>)}</div>
+                    <div className="proofs" ref={proofsRef}>{DATA.proofs.map((proof, index) => <button className="proof-item" key={`${proof.label}-${index}`} type="button" onClick={() => setSelectedProof(proof)} aria-label={`Agrandir ${proof.label || `le ticket ${index + 1}`}`}><img src={proof.src} alt={proof.label || `Ticket ${index + 1}`} loading="lazy" /><span>{proof.label}</span></button>)}</div>
                 </section>
 
                 <section className="wrap" id="tarifs">
@@ -239,6 +254,8 @@ export function Alphaprono() {
             <footer className="foot"><div className="wrap fgrid"><div><a className="logo" href="#top" aria-label="Alphaprono, accueil"><img src={logo} alt="Alphaprono" /></a><p className="muted">Pronostics sportifs analysés, coupons du jour et montante. Paiement Mobile Money.</p><div className="social-links" aria-label="Réseaux sociaux">{SOCIALS.map((social) => <a key={social.name} href={social.href} aria-label={social.name} title={social.name}><i className={`bi ${social.icon}`} aria-hidden="true" /></a>)}</div></div><div><h4>Pronostics</h4><a href="#coupons">Coupons gratuits</a><a href="#vip-du-jour">Coupons VIP</a><a href="#montante">Montante</a><a href="#resultats">Résultats</a></div><div><h4>Aide</h4><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#tarifs">Tarifs</a></div><div><h4>Légal</h4><a href="#cgu">CGU</a><a href="#mentions">Mentions légales</a><a href="#confidentialite">Confidentialité</a><a href="#jeu-responsable">Jeu responsable</a></div></div><p className="wrap legal"><b>18+</b> Les jeux d’argent sont interdits aux mineurs. Ne misez jamais plus que ce que vous pouvez perdre : les pronostics ne garantissent aucun gain. © {dateInfo.year} Alphaprono</p></footer>
 
             {planNoticeOpen && <div className="notice-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setPlanNoticeOpen(false); }}><div className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-title"><button className="notice-close" type="button" aria-label="Fermer" onClick={() => setPlanNoticeOpen(false)}><i className="bi bi-x-lg" aria-hidden="true" /></button><div className="notice-icon"><i className="bi bi-hourglass-split" aria-hidden="true" /></div><span className="social-eyebrow">Espace VIP</span><h2 id="notice-title">Encore un peu de patience</h2><p>Cette offre n’est pas encore disponible. Revenez bientôt pour profiter de votre pass VIP.</p><button className="btn" type="button" onClick={() => setPlanNoticeOpen(false)}>J’ai compris</button></div></div>}
+
+            {selectedProof && <div className="notice-overlay ticket-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setSelectedProof(null); }}><div className="ticket-modal" role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title"><div className="ticket-modal-heading"><div><span className="social-eyebrow">Ticket validé</span><h2 id="ticket-modal-title">{selectedProof.label}</h2></div><button className="notice-close" type="button" aria-label="Fermer l’image" onClick={() => setSelectedProof(null)}><i className="bi bi-x-lg" aria-hidden="true" /></button></div><img className="ticket-preview" src={selectedProof.src} alt={selectedProof.label} /></div></div>}
 
             {!adult && <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title"><div className="card"><h2 id="gate-title">Réservé aux majeurs</h2><p>Ce site parle de paris sportifs. Confirmez que vous avez 18 ans ou plus pour continuer.</p><div className="row"><button className="btn" onClick={confirmAge}>J’ai 18 ans ou plus</button><a className="btn ghost" href="https://www.google.com">Quitter</a></div></div></div>}
         </div>
