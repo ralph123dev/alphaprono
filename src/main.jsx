@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "bootstrap-icons/font/bootstrap-icons.css";
+import logo from "./assets/img/logo.png";
+import melbetLogo from "./assets/img/melbet.jpeg";
+import paripesaLogo from "./assets/img/paripesa.jpeg";
+import ticketImage from "./assets/img/tikets.jpeg";
+import winwinLogo from "./assets/img/winwin.png";
+import oneXBetLogo from "./assets/img/1xbet.png";
 import "./style.css";
 
 const DATA = {
     banner: "Offre de fin d’année : réductions sur les pass VIP jusqu’au 31 décembre.",
     stats: { rate: 66, published: 101, avgOdds: 8.06 },
-    montante: { start: 5000, current: null, goal: null, step: 0, steps: 7 },
+    montante: { start: 5000, current: 42772, goal: 640000 },
     coupons: [],
-    proofs: [],
+    proofs: [1, 2, 3, 4].map((number) => ({ src: ticketImage, label: `Ticket validé ${number}` })),
     partners: [
-        { name: "Melbet", logoClass: "melbet", bonus: "200 % au 1er dépôt", code: "EL101X", url: "#" },
-        { name: "1xBet", logoClass: "onexbet", bonus: "200 % au 1er dépôt", code: "EL101X", url: "#" },
-        { name: "WinWinBet", logoClass: "winwin", bonus: "200 % au 1er dépôt", code: "EL101X", url: "#" },
-        { name: "Paripesa", logoClass: "paripesa", bonus: "200 % au 1er dépôt", code: "EL101X", url: "#" },
+        { name: "Melbet", logo: melbetLogo, bonus: "200 % au 1er dépôt", code: "EL101X", url: "#" },
+        { name: "1xBet", logo: oneXBetLogo, bonus: "200 % au 1er dépôt", code: "EL101X", url: "#" },
+        { name: "WinWinBet", logo: winwinLogo, bonus: "200 % au 1er dépôt", code: "EL101X", url: "#" },
+        { name: "Paripesa", logo: paripesaLogo, bonus: "200 % au 1er dépôt", code: "EL101X", url: "#" },
     ],
     plans: [
         { id: "jour", name: "Pass Jour", price: 2000, old: 2500, per: "24 h", perks: ["Tous les coupons VIP du jour", "Sans engagement"] },
@@ -95,6 +101,8 @@ function CountUp({ value, decimals = 0, suffix = "" }) {
 export function Alphaprono() {
     const [bannerOpen, setBannerOpen] = useState(true);
     const [menu, setMenu] = useState(false);
+    const [planNoticeOpen, setPlanNoticeOpen] = useState(false);
+    const proofsRef = useRef(null);
     const [adult, setAdult] = useState(() => {
         try { return localStorage.getItem("ap_18") === "1"; } catch { return false; }
     });
@@ -126,7 +134,16 @@ export function Alphaprono() {
 
     const { stats, montante } = DATA;
     const [dateInfo, setDateInfo] = useState(() => getDateInfo());
-    const pct = Math.round((montante.step / montante.steps) * 100);
+    const pct = Math.round((montante.current / montante.goal) * 100);
+
+    useEffect(() => {
+        if (!planNoticeOpen) return undefined;
+        const closeOnEscape = (event) => {
+            if (event.key === "Escape") setPlanNoticeOpen(false);
+        };
+        window.addEventListener("keydown", closeOnEscape);
+        return () => window.removeEventListener("keydown", closeOnEscape);
+    }, [planNoticeOpen]);
 
     useEffect(() => {
         const timer = window.setInterval(() => setDateInfo(getDateInfo()), 60_000);
@@ -138,7 +155,7 @@ export function Alphaprono() {
             {bannerOpen && <div className="banner"><span>{DATA.banner}</span><button aria-label="Fermer l’annonce" onClick={() => setBannerOpen(false)}>×</button></div>}
 
             <header className="head">
-                <a className="logo" href="#top">Alpha<b>prono</b></a>
+                <a className="logo" href="#top" aria-label="Alphaprono, accueil"><img src={logo} alt="Alphaprono" /></a>
                 <nav className={menu ? "nav open" : "nav"}>
                     {NAV.map(([label, href]) => <a key={label} href={href} onClick={() => setMenu(false)}>{label}</a>)}
                 </nav>
@@ -177,7 +194,7 @@ export function Alphaprono() {
                         <div className="featured-code"><small>CODE PROMO</small><code>EL101X</code><button onClick={() => copy("EL101X")}>{copied === "EL101X" ? "Copié" : "Copier"}</button></div>
                     </div>
                     <div className="partner-grid">{DATA.partners.map((partner) => <article className="partner-card" key={partner.name}>
-                        <div className={`partner-logo ${partner.logoClass}`} aria-label={partner.name}>{partner.name}</div>
+                        <div className="partner-logo"><img src={partner.logo} alt={partner.name} loading="lazy" /></div>
                         <h3>{partner.name}</h3>
                         <div className="partner-offer"><small>BONUS DE BIENVENUE</small><strong>{partner.bonus}</strong><span>Code : <b>{partner.code}</b></span><small>Conditions du bookmaker applicables</small></div>
                         <div className="partner-actions"><button onClick={() => copy(partner.code)}>{copied === partner.code ? "Copié" : "Copier le code"}</button><a href={partner.url} rel="sponsored noopener" target="_blank">Accéder au site</a></div>
@@ -192,34 +209,36 @@ export function Alphaprono() {
                 <section className="wrap vip-section" id="vip-du-jour">
                     <h2 className="h2">Espace VIP du jour</h2><p className="sub">Les analyses du jour, réservées aux membres VIP.</p>
                     <div className="vip-grid">{VIP_COUPONS.map((coupon, index) => <article className="vip-card" key={`${coupon.sport}-${index}`}>
-                        <div className="vip-image"><img src={coupon.image} alt="" loading="lazy" /><span className="vip-state">VIP en cours</span><span className="vip-lock" aria-hidden="true">🔒</span></div>
+                        <div className="vip-image"><img src={coupon.image} alt="" loading="lazy" /><span className="vip-state">VIP en cours</span><span className="vip-lock" aria-hidden="true"><i className="bi bi-lock-fill" /></span></div>
                         <div className="vip-content"><small className="vip-date">{dateInfo.today}</small><span className="vip-sport">{coupon.sport}</span><h3>Coupon bookmaker</h3><p className="vip-restricted">Contenu réservé aux VIP</p><p className="vip-locked">Analyse verrouillée</p><a className="btn sm" href="#tarifs">Débloquer l’accès VIP</a></div>
                     </article>)}</div>
                 </section>
 
                 <section className="wrap" id="montante">
                     <h2 className="h2">La montante</h2>
-                    <div className="card monte"><div className="split2"><div><small>Capital actuel</small><b className="big">{fcfa(montante.current)}</b></div><div><small>Objectif</small><b className="big">{fcfa(montante.goal)}</b></div></div><div className="bar" role="progressbar" aria-label="Progression de la montante" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100"><i style={{ width: `${pct}%` }} /></div><p className="muted">Départ {fcfa(montante.start)} · {montante.step}/{montante.steps} étapes validées</p><p className="warn">Une étape perdue ramène le capital à zéro. Ne jouez que ce que vous pouvez perdre.</p></div>
+                    <div className="card monte"><div className="split2"><div><small>Capital actuel</small><b className="big">{fcfa(montante.current)}</b></div><div><small>Objectif</small><b className="big">{fcfa(montante.goal)}</b></div></div><div className="bar" role="progressbar" aria-label="Progression de la montante" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100"><i style={{ width: `${pct}%` }} /></div><p className="muted">{pct} % de l’objectif atteint · Départ {fcfa(montante.start)}</p><p className="warn">Une étape perdue ramène le capital à zéro. Ne jouez que ce que vous pouvez perdre.</p></div>
                 </section>
 
                 <section className="wrap">
-                    <h2 className="h2">Tickets validés</h2>
-                    {DATA.proofs.length === 0 ? <div className="card empty">Ajoutez ici les captures de vos tickets réellement validés (champ <code>proofs</code>).</div> : <div className="proofs">{DATA.proofs.map((proof, index) => <a key={proof.src} href={proof.src} target="_blank" rel="noopener"><img src={proof.src} alt={proof.label || `Ticket ${index + 1}`} loading="lazy" /><span>{proof.label}</span></a>)}</div>}
+                    <div className="proofs-heading"><div><h2 className="h2">Tickets validés</h2><p className="sub">Quelques preuves de tickets acceptés.</p></div><div className="proof-controls"><button type="button" aria-label="Tickets précédents" onClick={() => proofsRef.current?.scrollBy({ left: -240, behavior: "smooth" })}><i className="bi bi-chevron-left" aria-hidden="true" /></button><button type="button" aria-label="Tickets suivants" onClick={() => proofsRef.current?.scrollBy({ left: 240, behavior: "smooth" })}><i className="bi bi-chevron-right" aria-hidden="true" /></button></div></div>
+                    <div className="proofs" ref={proofsRef}>{DATA.proofs.map((proof, index) => <a key={`${proof.label}-${index}`} href={proof.src} target="_blank" rel="noopener"><img src={proof.src} alt={proof.label || `Ticket ${index + 1}`} loading="lazy" /><span>{proof.label}</span></a>)}</div>
                 </section>
 
                 <section className="wrap" id="tarifs">
                     <h2 className="h2">Votre pass, votre rythme</h2><p className="sub">À la journée ou sur plusieurs semaines. Comparez avant de choisir.</p>
-                    <div className="plans">{DATA.plans.map((plan) => <div key={plan.id} className={`card plan${plan.popular ? " pop" : ""}`}>{plan.popular && <em>Le plus choisi</em>}<h3>{plan.name}</h3><div className="price"><b>{fcfa(plan.price)}</b> <span>/ {plan.per}</span></div>{plan.old && <p className="muted"><s>{fcfa(plan.old)}</s> · vous économisez {fcfa(plan.old - plan.price)}</p>}<ul>{plan.perks.map((perk) => <li key={perk}>{perk}</li>)}</ul><a className="btn sm" href={`#paiement-${plan.id}`}>Choisir ce pass</a></div>)}</div>
+                    <div className="plans">{DATA.plans.map((plan) => <div key={plan.id} className={`card plan${plan.popular ? " pop" : ""}`}>{plan.popular && <em>Le plus choisi</em>}<h3>{plan.name}</h3><div className="price"><b>{fcfa(plan.price)}</b> <span>/ {plan.per}</span></div>{plan.old && <p className="muted"><s>{fcfa(plan.old)}</s> · vous économisez {fcfa(plan.old - plan.price)}</p>}<ul>{plan.perks.map((perk) => <li key={perk}>{perk}</li>)}</ul><button className="btn sm" type="button" onClick={() => setPlanNoticeOpen(true)}>Choisir ce pass</button></div>)}</div>
                 </section>
 
                 <section className="wrap"><h2 className="h2">Activer le VIP en 3 étapes</h2><ol className="steps"><li><b>Choisissez un pass</b><span>Jour, semaine ou mois.</span></li><li><b>Saisissez votre numéro</b><span>Puis votre opérateur Mobile Money.</span></li><li><b>Validez sur le téléphone</b><span>L’accès s’ouvre après la confirmation de l’opérateur.</span></li></ol></section>
 
                 <section className="wrap faq" id="faq"><h2 className="h2">Avant de commencer</h2>{FAQ.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</section>
 
-                <section className="wrap"><div className="card cta"><div><h2 className="h2">Recevez les coupons chaque jour</h2><p className="sub">Coupons, résultats et analyses sur nos canaux.</p></div><div className="row"><a className="btn" href="#whatsapp">Chaîne WhatsApp</a><a className="btn ghost" href="#tiktok">TikTok</a></div></div></section>
+                <section className="wrap social-cta-wrap"><div className="social-cta"><div className="social-cta-intro"><span className="social-eyebrow">Restons connectés</span><h2>Le prochain rendez-vous se prépare ici.</h2><p>Retrouvez LE10MONDIAL sur nos réseaux et gardez nos analyses à portée de main.</p></div><div className="social-cta-content"><span className="social-eyebrow">Chaque jour</span><h3>Ne ratez plus aucun coupon</h3><p>Coupons du jour, résultats et analyses : rejoignez la communauté LE10MONDIAL sur WhatsApp et TikTok.</p><div className="social-cta-links"><a href="#"><i className="bi bi-whatsapp" aria-hidden="true" /><span><b>Rejoindre la chaîne</b><small>Coupons et résultats en direct</small></span><i className="bi bi-arrow-up-right" aria-hidden="true" /></a><a href="#"><i className="bi bi-tiktok" aria-hidden="true" /><span><b>Voir nos vidéos</b><small>@le10mondial6 · analyses en vidéo</small></span><i className="bi bi-arrow-up-right" aria-hidden="true" /></a></div></div></div></section>
             </main>
 
-            <footer className="foot"><div className="wrap fgrid"><div><a className="logo" href="#top">Alpha<b>prono</b></a><p className="muted">Pronostics sportifs analysés, coupons du jour et montante. Paiement Mobile Money.</p><div className="social-links" aria-label="Réseaux sociaux">{SOCIALS.map((social) => <a key={social.name} href={social.href} aria-label={social.name} title={social.name}><i className={`bi ${social.icon}`} aria-hidden="true" /></a>)}</div></div><div><h4>Pronostics</h4><a href="#coupons">Coupons gratuits</a><a href="#vip-du-jour">Coupons VIP</a><a href="#montante">Montante</a><a href="#resultats">Résultats</a></div><div><h4>Aide</h4><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#tarifs">Tarifs</a></div><div><h4>Légal</h4><a href="#cgu">CGU</a><a href="#mentions">Mentions légales</a><a href="#confidentialite">Confidentialité</a><a href="#jeu-responsable">Jeu responsable</a></div></div><p className="wrap legal"><b>18+</b> Les jeux d’argent sont interdits aux mineurs. Ne misez jamais plus que ce que vous pouvez perdre : les pronostics ne garantissent aucun gain. © {dateInfo.year} Alphaprono</p></footer>
+            <footer className="foot"><div className="wrap fgrid"><div><a className="logo" href="#top" aria-label="Alphaprono, accueil"><img src={logo} alt="Alphaprono" /></a><p className="muted">Pronostics sportifs analysés, coupons du jour et montante. Paiement Mobile Money.</p><div className="social-links" aria-label="Réseaux sociaux">{SOCIALS.map((social) => <a key={social.name} href={social.href} aria-label={social.name} title={social.name}><i className={`bi ${social.icon}`} aria-hidden="true" /></a>)}</div></div><div><h4>Pronostics</h4><a href="#coupons">Coupons gratuits</a><a href="#vip-du-jour">Coupons VIP</a><a href="#montante">Montante</a><a href="#resultats">Résultats</a></div><div><h4>Aide</h4><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#tarifs">Tarifs</a></div><div><h4>Légal</h4><a href="#cgu">CGU</a><a href="#mentions">Mentions légales</a><a href="#confidentialite">Confidentialité</a><a href="#jeu-responsable">Jeu responsable</a></div></div><p className="wrap legal"><b>18+</b> Les jeux d’argent sont interdits aux mineurs. Ne misez jamais plus que ce que vous pouvez perdre : les pronostics ne garantissent aucun gain. © {dateInfo.year} Alphaprono</p></footer>
+
+            {planNoticeOpen && <div className="notice-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setPlanNoticeOpen(false); }}><div className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-title"><button className="notice-close" type="button" aria-label="Fermer" onClick={() => setPlanNoticeOpen(false)}><i className="bi bi-x-lg" aria-hidden="true" /></button><div className="notice-icon"><i className="bi bi-hourglass-split" aria-hidden="true" /></div><span className="social-eyebrow">Espace VIP</span><h2 id="notice-title">Encore un peu de patience</h2><p>Cette offre n’est pas encore disponible. Revenez bientôt pour profiter de votre pass VIP.</p><button className="btn" type="button" onClick={() => setPlanNoticeOpen(false)}>J’ai compris</button></div></div>}
 
             {!adult && <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title"><div className="card"><h2 id="gate-title">Réservé aux majeurs</h2><p>Ce site parle de paris sportifs. Confirmez que vous avez 18 ans ou plus pour continuer.</p><div className="row"><button className="btn" onClick={confirmAge}>J’ai 18 ans ou plus</button><a className="btn ghost" href="https://www.google.com">Quitter</a></div></div></div>}
         </div>
