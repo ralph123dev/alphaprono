@@ -164,25 +164,32 @@ function MontantePage() {
     const objectif = lignes.every((ligne) => ligne.gain != null) ? lignes.at(-1).gain : null;
     const progression = Math.round((gagnees.length / lignes.length) * 100);
 
-    return <section className="wrap montante-page" id="montante">
-        <h2 className="h2">Montante de décembre</h2>
-        <p className="sub">Une mise de départ de {fcfa(MONTANTE_DEPART)}, puis le gain de chaque étape est rejoué sur la suivante.</p>
-        <div className="card monte montante-summary">
-            <div className="split2"><div><small>Capital actuel</small><span className="montante-count"><CountUp value={capital} suffix=" FCFA" /></span></div><div><small>Objectif total</small>{objectif == null ? <b className="big">À définir</b> : <span className="montante-count"><CountUp value={objectif} suffix=" FCFA" /></span>}</div></div>
-            <AnimatedProgress value={progression} />
-            <p className="muted">{gagnees.length} étape{gagnees.length === 1 ? "" : "s"} validée{gagnees.length === 1 ? "" : "s"} sur {lignes.length} · Départ {fcfa(MONTANTE_DEPART)}</p>
-        </div>
-        <ol className="montante-stages">{lignes.map((ligne) => <li className={`montante-stage ${ligne.statut}`} key={ligne.n}>
-            <span className="montante-num">{ligne.statut === "gagne" ? <i className="bi bi-check-lg" aria-label="Gagnée" /> : ligne.n}</span>
-            <div className="montante-match">
-                <strong>{ligne.statut === "avenir" ? "Bientôt disponible" : ligne.statut === "encours" && !vip ? <><i className="bi bi-lock-fill" aria-hidden="true" /> Sélection VIP</> : ligne.match}</strong>
-                <small>{ligne.statut === "avenir" ? "Publiée après l’étape précédente" : ligne.statut === "encours" && !vip ? `Cote ${ligne.cote.toFixed(2)} · en cours` : `${ligne.choix} · cote ${ligne.cote.toFixed(2)} · ${MONTANTE_STATUS[ligne.statut]}`}</small>
+    return <div className="montante-page" id="montante">
+        <section className="montante-hero">
+            <div>
+                <span className="montante-eyebrow">Suivi étape par étape</span>
+                <h1>Montante de décembre</h1>
+                <p>Une mise de départ de {fcfa(MONTANTE_DEPART)}, puis le gain de chaque étape est rejoué sur la suivante.</p>
             </div>
-            {ligne.gain != null && <div className="montante-values"><b>{fcfa(ligne.gain)}</b><small>Mise {fcfa(ligne.mise)}</small></div>}
-        </li>)}</ol>
-        <button className="btn" type="button" aria-expanded={vip} onClick={() => setVip((visible) => !visible)}>{vip ? "Masquer la sélection" : "Débloquer avec le pass VIP (démo)"}</button>
-        <p className="warn montante-warning">Une seule étape perdue et tout le capital de la montante disparaît. Aucun gain n’est garanti. Réservé aux 18 ans et plus : ne misez que ce que vous pouvez perdre.</p>
-    </section>;
+        </section>
+        <section className="wrap montante-content" aria-label="Suivi de la montante">
+            <div className="card monte montante-summary">
+                <div className="split2"><div><small>Capital actuel</small><span className="montante-count"><CountUp value={capital} suffix=" FCFA" /></span></div><div><small>Objectif total</small>{objectif == null ? <b className="big">À définir</b> : <span className="montante-count"><CountUp value={objectif} suffix=" FCFA" /></span>}</div></div>
+                <AnimatedProgress value={progression} />
+                <p className="muted">{gagnees.length} étape{gagnees.length === 1 ? "" : "s"} validée{gagnees.length === 1 ? "" : "s"} sur {lignes.length} · Départ {fcfa(MONTANTE_DEPART)}</p>
+            </div>
+            <ol className="montante-stages">{lignes.map((ligne) => <li className={`montante-stage ${ligne.statut}`} key={ligne.n}>
+                <span className="montante-num">{ligne.statut === "gagne" ? <i className="bi bi-check-lg" aria-label="Gagnée" /> : ligne.n}</span>
+                <div className="montante-match">
+                    <strong>{ligne.statut === "avenir" ? "Bientôt disponible" : ligne.statut === "encours" && !vip ? <><i className="bi bi-lock-fill" aria-hidden="true" /> Sélection VIP</> : ligne.match}</strong>
+                    <small>{ligne.statut === "avenir" ? "Publiée après l’étape précédente" : ligne.statut === "encours" && !vip ? `Cote ${ligne.cote.toFixed(2)} · en cours` : `${ligne.choix} · cote ${ligne.cote.toFixed(2)} · ${MONTANTE_STATUS[ligne.statut]}`}</small>
+                </div>
+                {ligne.gain != null && <div className="montante-values"><b>{fcfa(ligne.gain)}</b><small>Mise {fcfa(ligne.mise)}</small></div>}
+            </li>)}</ol>
+            <button className="btn" type="button" aria-expanded={vip} onClick={() => setVip((visible) => !visible)}>{vip ? "Masquer la sélection" : "Débloquer avec le pass VIP (démo)"}</button>
+            <p className="warn montante-warning">Une seule étape perdue et tout le capital de la montante disparaît. Aucun gain n’est garanti. Réservé aux 18 ans et plus : ne misez que ce que vous pouvez perdre.</p>
+        </section>
+    </div>;
 }
 
 function VipPage({ onBuy }) {
@@ -358,7 +365,7 @@ export function Alphaprono() {
     }, [paymentOffer, selectedProof]);
 
     useEffect(() => {
-        if (!currentHash || ["#top", "#bot", "#coupons", "#vip"].includes(currentHash)) return undefined;
+        if (!currentHash || ["#top", "#bot", "#coupons", "#montante", "#vip"].includes(currentHash)) return undefined;
         const frameId = window.requestAnimationFrame(() => {
             document.getElementById(currentHash.slice(1))?.scrollIntoView({ behavior: "smooth" });
         });
@@ -389,7 +396,7 @@ export function Alphaprono() {
             </header>
 
             <main>
-                {currentHash === "#connexion" || currentHash === "#inscription" ? <AuthPage isSignup={currentHash === "#inscription"} message={authMessage} onSubmit={submitAuth} /> : currentHash === "#coupons" ? <CouponPage dayOffset={couponDayOffset} setDayOffset={setCouponDayOffset} sport={couponSport} setSport={setCouponSport} vipActive={vipActive} unlockedCoupons={unlockedCoupons} onBuy={beginPayment} onCopy={copy} copied={copied} /> : currentHash === "#vip" ? <VipPage onBuy={beginPayment} /> : <>
+                {currentHash === "#connexion" || currentHash === "#inscription" ? <AuthPage isSignup={currentHash === "#inscription"} message={authMessage} onSubmit={submitAuth} /> : currentHash === "#coupons" ? <CouponPage dayOffset={couponDayOffset} setDayOffset={setCouponDayOffset} sport={couponSport} setSport={setCouponSport} vipActive={vipActive} unlockedCoupons={unlockedCoupons} onBuy={beginPayment} onCopy={copy} copied={copied} /> : currentHash === "#vip" ? <VipPage onBuy={beginPayment} /> : currentHash === "#montante" ? <MontantePage /> : <>
                     <section className="hero wrap">
                         <div>
                             <h1>Des pronostics qu’on peut vérifier.</h1>
@@ -438,8 +445,6 @@ export function Alphaprono() {
                             <div className="vip-content"><small className="vip-date">{dateInfo.today}</small><span className="vip-sport">{coupon.sport}</span><h3>Coupon bookmaker</h3><p className="vip-restricted">Contenu réservé aux VIP</p><p className="vip-locked">Analyse verrouillée</p><a className="btn sm" href="#vip">Découvrir les formules VIP</a></div>
                         </article>)}</div>
                     </section>
-
-                    <MontantePage />
 
                     <section className="wrap">
                         <div className="proofs-heading"><div><h2 className="h2">Tickets validés</h2><p className="sub">Quelques preuves de tickets acceptés.</p></div><div className="proof-controls"><button type="button" aria-label="Tickets précédents" onClick={() => proofsRef.current?.scrollBy({ left: -240, behavior: "smooth" })}><i className="bi bi-chevron-left" aria-hidden="true" /></button><button type="button" aria-label="Tickets suivants" onClick={() => proofsRef.current?.scrollBy({ left: 240, behavior: "smooth" })}><i className="bi bi-chevron-right" aria-hidden="true" /></button></div></div>
