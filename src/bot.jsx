@@ -124,7 +124,7 @@ function SuggestedQuestions({ selectedQuestions, onSelect }) {
 }
 
 function PlatformSelector({ selectedPlatform, onSelect }) {
-    const [expanded, setExpanded] = useState(true);
+    const [expanded, setExpanded] = useState(false);
 
     return (
         <section className="bot-platforms" aria-labelledby="bot-platform-title">
@@ -177,7 +177,7 @@ function AccountVerification() {
     }, [capture]);
 
     return (
-        <details className="bot-verification" open>
+        <details className="bot-verification" close>
             <summary>
                 <span className="bot-verification-icon" aria-hidden="true">✓</span>
                 <span><strong>Vérification du compte</strong><small>Étape 1 sur 2</small></span>
