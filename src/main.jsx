@@ -382,7 +382,7 @@ export function Alphaprono() {
         return (
             <div className="ap" data-theme={theme || undefined}>
                 <BotPage
-                    botUrl="https://bot-presured.com/"
+                    botUrl="whatsapp.com"
                     theme={theme}
                     onToggleTheme={toggleTheme}
                 />

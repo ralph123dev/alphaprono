@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import logo from "./assets/img/logo.png";
 
 const NAV = [
@@ -146,59 +146,68 @@ function MainFooter() {
 function ChatMessage({ children, from = "bot" }) {
     return (
         <div className={`bot-message bot-message-${from}`}>
-            {/* {from === "bot" && <span className="bot-avatar" aria-hidden="true">BR</span>} */}
+            {/* Message de réponse provenant de l'API */}
             <div className="bot-message-bubble">{children}</div>
         </div>
     );
 }
 
-function SuggestedQuestions() {
-    const [openQuestion, setOpenQuestion] = useState("");
-
+function SuggestedQuestions({ selectedQuestions, onSelect }) {
     return (
         <div className="bot-suggestions" aria-label="Questions suggérées">
-            {SUGGESTED_QUESTIONS.map(({ question, answer }) => (
-                <div className="bot-suggestion-item" key={question}>
-                    <button
-                        type="button"
-                        aria-expanded={openQuestion === question}
-                        onClick={() => setOpenQuestion((current) => current === question ? "" : question)}
-                    >
-                        {question}
-                    </button>
-                    {openQuestion === question && (
-                        <AnswerCard question={question} answer={answer} />
-                    )}
-                </div>
-            ))}
+            {SUGGESTED_QUESTIONS
+                .filter(({ question }) => !selectedQuestions.includes(question))
+                .map(({ question }) => (
+                    <div className="bot-suggestion-item" key={question}>
+                        <div className="bot-message bot-message-bot">
+                            {/* Pour l'ajout d'un avatar */}
+                            {/* <span className="bot-avatar" aria-hidden="true">BR</span> */}
+                            <button
+                                type="button"
+                                className="bot-suggestion-button"
+                                onClick={() => onSelect(question)}
+                            >
+                                {question}
+                            </button>
+                        </div>
+                    </div>
+                ))}
         </div>
     );
 }
 
 function PlatformSelector({ selectedPlatform, onSelect }) {
+    const [expanded, setExpanded] = useState(true);
+
     return (
         <section className="bot-platforms" aria-labelledby="bot-platform-title">
             <div className="bot-section-heading">
                 <h2 id="bot-platform-title">Plateformes &amp; code promo</h2>
-                <button type="button" onClick={() => onSelect("")}>Réduire</button>
+                <button type="button" aria-expanded={expanded} onClick={() => setExpanded((open) => !open)}>
+                    {expanded ? "Réduire" : "Afficher"}
+                </button>
             </div>
-            <div className="bot-platform-list">
-                {PLATFORMS.map((platform) => (
-                    <button
-                        type="button"
-                        className={selectedPlatform === platform.name ? "selected" : ""}
-                        key={platform.name}
-                        onClick={() => onSelect(platform.name)}
-                    >
-                        <span className={`bot-platform-logo ${platform.tone}`}>{platform.short}</span>
-                        {platform.name}
-                    </button>
-                ))}
-            </div>
-            {selectedPlatform && (
-                <p className="bot-selected-platform">
-                    Plateforme sélectionnée : <strong>{selectedPlatform}</strong>
-                </p>
+            {expanded && (
+                <>
+                    <div className="bot-platform-list">
+                        {PLATFORMS.map((platform) => (
+                            <button
+                                type="button"
+                                className={selectedPlatform === platform.name ? "selected" : ""}
+                                key={platform.name}
+                                onClick={() => onSelect(platform.name)}
+                            >
+                                <span className={`bot-platform-logo ${platform.tone}`}>{platform.short}</span>
+                                {platform.name}
+                            </button>
+                        ))}
+                    </div>
+                    {selectedPlatform && (
+                        <p className="bot-selected-platform">
+                            Plateforme sélectionnée : <strong>{selectedPlatform}</strong>
+                        </p>
+                    )}
+                </>
             )}
         </section>
     );
@@ -206,7 +215,19 @@ function PlatformSelector({ selectedPlatform, onSelect }) {
 
 function AccountVerification() {
     const [accountId, setAccountId] = useState("");
-    const [fileName, setFileName] = useState("");
+    const [capture, setCapture] = useState(null);
+    const [previewUrl, setPreviewUrl] = useState("");
+
+    useEffect(() => {
+        if (!capture) {
+            setPreviewUrl("");
+            return undefined;
+        }
+
+        const url = URL.createObjectURL(capture);
+        setPreviewUrl(url);
+        return () => URL.revokeObjectURL(url);
+    }, [capture]);
 
     return (
         <details className="bot-verification" open>
@@ -216,6 +237,20 @@ function AccountVerification() {
                 <i className="bi bi-chevron-up" aria-hidden="true" />
             </summary>
             <div className="bot-verification-content">
+                <div className="bot-verification-steps" aria-label="Étapes de vérification">
+                    <span className="active"><b>1</b> Inscription</span>
+                    <span><b>2</b> Dépôt</span>
+                </div>
+                <div className="bot-verification-instruction">
+                    <strong><i className="bi bi-card-text" aria-hidden="true" /> Ton inscription</strong>
+                    <p>Quand tu crées ton compte, fais une capture de l’écran où tu vois le code R5BOT, juste avant de valider.</p>
+                    <p>Après la création, note l’ID de ton compte visible dans ton profil.</p>
+                    <div className="bot-example-capture" aria-label="Exemple de capture">
+                        <span>R5BOT</span>
+                        <i className="bi bi-phone" aria-hidden="true" />
+                        <small>Exemple</small>
+                    </div>
+                </div>
                 <label htmlFor="bot-account-id">ID de ton compte</label>
                 <input
                     id="bot-account-id"
@@ -226,15 +261,24 @@ function AccountVerification() {
                 />
                 <label className="bot-upload">
                     <i className="bi bi-camera" aria-hidden="true" />
-                    <strong>{fileName || "Ajouter ma capture d'inscription"}</strong>
-                    <small>{fileName ? "Capture sélectionnée" : "JPG ou PNG"}</small>
+                    <strong>{capture ? "Changer ma capture d'inscription" : "Ajouter ma capture d'inscription"}</strong>
+                    <small>{capture ? "Capture sélectionnée" : "JPG ou PNG"}</small>
                     <input
                         type="file"
                         accept="image/jpeg,image/png"
-                        onChange={(event) => setFileName(event.target.files?.[0]?.name || "")}
+                        onChange={(event) => setCapture(event.target.files?.[0] || null)}
                     />
                 </label>
-                <button className="bot-verification-button" type="button" disabled={!accountId || !fileName}>
+                {capture && (
+                    <div className="bot-capture-preview">
+                        <img src={previewUrl} alt={`Aperçu de ${capture.name}`} />
+                        <span>
+                            <strong>{capture.name}</strong>
+                            <small>Capture sélectionnée</small>
+                        </span>
+                    </div>
+                )}
+                <button className="bot-verification-button" type="button" disabled={!accountId || !capture}>
                     Vérifier ma capture
                 </button>
                 <p className="bot-upload-note">
@@ -307,12 +351,16 @@ export function BotPage({ botUrl = "#", theme = "light", onToggleTheme = () => {
                         Bonjour ! Je suis Boss Ram. Écris ta question ou choisis une suggestion ci-dessous.
                     </ChatMessage>
 
-                    <SuggestedQuestions />
+                    <SuggestedQuestions
+                        selectedQuestions={messages}
+                        onSelect={sendQuestion}
+                    />
                     {messages.map((question) => (
                         <div className="bot-message-turn" key={`${question}-${messages.indexOf(question)}`}>
                             <UserMessage>{question}</UserMessage>
                             <AnswerCard
-                                answer="Bonjour ! Je suis Boss Ram. Je peux vous aider à comprendre les étapes liées aux plateformes partenaires, aux codes promo, à l’inscription et à la vérification du compte. Sélectionnez une plateforme ou consultez les questions proposées ci-dessous."
+                                answer={SUGGESTED_QUESTIONS.find((item) => item.question === question)?.answer
+                                    || "Bonjour ! Je suis Boss Ram. Je peux vous aider à comprendre les étapes liées aux plateformes partenaires, aux codes promo, à l’inscription et à la vérification du compte."}
                             />
                         </div>
                     ))}

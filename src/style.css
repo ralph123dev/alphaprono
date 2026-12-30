@@ -1621,6 +1621,35 @@ a {
     gap: 9px;
 }
 
+.ap .bot-suggestion-item .bot-message-user {
+    width: 100%;
+}
+
+.ap .bot-suggestion-item .bot-message-bubble {
+    max-width: 82%;
+    border: 0;
+    border-radius: 18px 18px 5px 18px;
+    color: var(--ac-tx);
+    background: var(--ac);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ap .bot-suggestion-button {
+    max-width: 82%;
+    padding: 12px 15px;
+    border: 1px solid var(--ln);
+    border-radius: 18px 18px 18px 5px;
+    color: var(--tx);
+    background: var(--bg);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
 .ap .bot-suggestions button {
     padding: 12px 15px;
     border: 1px solid color-mix(in srgb, var(--ac), transparent 72%);
@@ -1819,6 +1848,95 @@ a {
     padding: 0 16px 16px;
 }
 
+.ap .bot-verification-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.ap .bot-verification-steps span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--ln);
+    border-radius: 12px;
+    color: var(--mu);
+    background: var(--sf);
+}
+
+.ap .bot-verification-steps span.active {
+    color: var(--tx);
+    border-color: color-mix(in srgb, var(--ac), transparent 45%);
+}
+
+.ap .bot-verification-steps b {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--ac-tx);
+    background: var(--ac);
+}
+
+.ap .bot-verification-instruction {
+    display: grid;
+    gap: 8px;
+    padding: 15px;
+    border: 1px solid var(--ln);
+    border-radius: 14px;
+    background: var(--sf);
+}
+
+.ap .bot-verification-instruction strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ap .bot-verification-instruction p {
+    margin: 0;
+    color: var(--tx);
+    font-size: 14px;
+}
+
+.ap .bot-example-capture {
+    position: relative;
+    display: grid;
+    width: 112px;
+    min-height: 74px;
+    justify-items: center;
+    align-content: center;
+    justify-self: end;
+    border: 2px solid var(--ln);
+    border-radius: 14px;
+    color: var(--mu);
+    background: var(--bg);
+    transform: rotate(2deg);
+}
+
+.ap .bot-example-capture span {
+    color: var(--ac);
+    font-weight: 800;
+}
+
+.ap .bot-example-capture i {
+    font-size: 22px;
+}
+
+.ap .bot-example-capture small {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    padding: 2px 6px;
+    border-radius: 7px;
+    color: #fff;
+    background: var(--wn);
+    font-size: 9px;
+    font-weight: 800;
+}
+
 .ap .bot-verification-content label {
     font-weight: 700;
 }
@@ -1849,6 +1967,39 @@ a {
     height: 1px;
     overflow: hidden;
     opacity: 0;
+}
+
+.ap .bot-capture-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid var(--ln);
+    border-radius: 13px;
+    background: var(--sf);
+}
+
+.ap .bot-capture-preview img {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 auto;
+    border: 1px solid var(--ln);
+    border-radius: 9px;
+    object-fit: cover;
+}
+
+.ap .bot-capture-preview span,
+.ap .bot-capture-preview strong,
+.ap .bot-capture-preview small {
+    display: block;
+}
+
+.ap .bot-capture-preview strong {
+    overflow-wrap: anywhere;
+}
+
+.ap .bot-capture-preview small {
+    color: var(--mu);
 }
 
 .ap .bot-verification-button {
