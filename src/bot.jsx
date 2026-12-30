@@ -19,10 +19,22 @@ const SOCIALS = [
 ];
 
 const SUGGESTED_QUESTIONS = [
-    "Comment configurer le bot de Crash ?",
-    "Comment gagner à Apple of Fortune ?",
-    "Comment gagner au Jeu des Dés ?",
-    "Comment s'inscrire ?",
+    {
+        question: "Comment configurer le bot de Crash ?",
+        answer: "Choisis la plateforme sur laquelle tu joues, ouvre le bot puis suis les étapes indiquées pour configurer Crash.",
+    },
+    {
+        question: "Comment gagner à Apple of Fortune ?",
+        answer: "Apple of Fortune reste un jeu de hasard. Suis les règles affichées par la plateforme et ne mise que ce que tu peux perdre.",
+    },
+    {
+        question: "Comment gagner au Jeu des Dés ?",
+        answer: "Le Jeu des Dés repose également sur le hasard. Vérifie les règles de la plateforme et utilise uniquement un budget raisonnable.",
+    },
+    {
+        question: "Comment s'inscrire ?",
+        answer: "Inscris-toi chez un bookmaker partenaire avec le code promo R5BOT, puis effectue un premier dépôt conforme aux conditions de la plateforme.",
+    },
 ];
 
 const PLATFORMS = [
@@ -134,19 +146,30 @@ function MainFooter() {
 function ChatMessage({ children, from = "bot" }) {
     return (
         <div className={`bot-message bot-message-${from}`}>
-            {from === "bot" && <span className="bot-avatar" aria-hidden="true">BR</span>}
+            {/* {from === "bot" && <span className="bot-avatar" aria-hidden="true">BR</span>} */}
             <div className="bot-message-bubble">{children}</div>
         </div>
     );
 }
 
-function SuggestedQuestions({ onSelect }) {
+function SuggestedQuestions() {
+    const [openQuestion, setOpenQuestion] = useState("");
+
     return (
         <div className="bot-suggestions" aria-label="Questions suggérées">
-            {SUGGESTED_QUESTIONS.map((question) => (
-                <button type="button" key={question} onClick={() => onSelect(question)}>
-                    {question}
-                </button>
+            {SUGGESTED_QUESTIONS.map(({ question, answer }) => (
+                <div className="bot-suggestion-item" key={question}>
+                    <button
+                        type="button"
+                        aria-expanded={openQuestion === question}
+                        onClick={() => setOpenQuestion((current) => current === question ? "" : question)}
+                    >
+                        {question}
+                    </button>
+                    {openQuestion === question && (
+                        <AnswerCard question={question} answer={answer} />
+                    )}
+                </div>
             ))}
         </div>
     );
@@ -248,16 +271,19 @@ function ChatComposer({ onSend }) {
     );
 }
 
-function AnswerCard({ question }) {
-    const answer = question === "Comment s'inscrire ?"
-        ? "Inscris-toi chez un bookmaker partenaire avec le code promo R5BOT, puis effectue un premier dépôt conforme aux conditions de la plateforme."
-        : "Choisis une plateforme partenaire, ouvre le bot et suis les instructions affichées pour cette fonctionnalité.";
-
+function AnswerCard({ answer }) {
     return (
-        <ChatMessage>
-            <strong>{question}</strong>
+        <ChatMessage from="bot">
             <p>{answer}</p>
             <small>Réponse de démonstration.</small>
+        </ChatMessage>
+    );
+}
+
+function UserMessage({ children }) {
+    return (
+        <ChatMessage from="user">
+            {children}
         </ChatMessage>
     );
 }
@@ -281,8 +307,15 @@ export function BotPage({ botUrl = "#", theme = "light", onToggleTheme = () => {
                         Bonjour ! Je suis Boss Ram. Écris ta question ou choisis une suggestion ci-dessous.
                     </ChatMessage>
 
-                    <SuggestedQuestions onSelect={sendQuestion} />
-                    {messages.map((question) => <AnswerCard key={`${question}-${messages.indexOf(question)}`} question={question} />)}
+                    <SuggestedQuestions />
+                    {messages.map((question) => (
+                        <div className="bot-message-turn" key={`${question}-${messages.indexOf(question)}`}>
+                            <UserMessage>{question}</UserMessage>
+                            <AnswerCard
+                                answer="Bonjour ! Je suis Boss Ram. Je peux vous aider à comprendre les étapes liées aux plateformes partenaires, aux codes promo, à l’inscription et à la vérification du compte. Sélectionnez une plateforme ou consultez les questions proposées ci-dessous."
+                            />
+                        </div>
+                    ))}
 
                     <div className="bot-promotions">
                         <span>R5BOT</span>
