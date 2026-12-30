@@ -49,10 +49,10 @@ const VIP_COUPONS = [
     { sport: "Football", image: "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=720&q=80" },
 ];
 const SOCIALS = [
-    { name: "Facebook", icon: "bi-facebook", href: "#facebook" },
-    { name: "Instagram", icon: "bi-instagram", href: "#instagram" },
-    { name: "TikTok", icon: "bi-tiktok", href: "#tiktok" },
-    { name: "WhatsApp", icon: "bi-whatsapp", href: "#whatsapp" },
+    { name: "Facebook", icon: "bi-facebook", href: "https://www.facebook.com" },
+    { name: "Instagram", icon: "bi-instagram", href: "https://www.instagram.com" },
+    { name: "TikTok", icon: "bi-tiktok", href: "https://www.tiktok.com" },
+    { name: "WhatsApp", icon: "bi-whatsapp", href: "https://www.whatsapp.com" },
 ];
 const FAQ = [
     ["Comment fonctionne le paiement ?", "Vous choisissez une offre, saisissez votre numéro Mobile Money puis validez la demande sur votre téléphone avec votre code secret. L’accès VIP s’active dès que l’opérateur confirme."],

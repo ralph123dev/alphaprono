@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logo from "./assets/img/logo.png";
 
 const NAV = [
@@ -9,13 +9,6 @@ const NAV = [
     ["Résultats", "#resultats"],
     ["Tarifs", "#tarifs"],
     ["Bot", "#bot"],
-];
-
-const SOCIALS = [
-    { name: "Facebook", icon: "bi-facebook", href: "#facebook" },
-    { name: "Instagram", icon: "bi-instagram", href: "#instagram" },
-    { name: "TikTok", icon: "bi-tiktok", href: "#tiktok" },
-    { name: "WhatsApp", icon: "bi-whatsapp", href: "#whatsapp" },
 ];
 
 const SUGGESTED_QUESTIONS = [
@@ -98,55 +91,10 @@ function MainHeader({ theme, onToggleTheme }) {
     );
 }
 
-function MainFooter() {
-    return (
-        <footer className="foot">
-            <div className="wrap fgrid">
-                <div>
-                    <a className="logo" href="#top" aria-label="Alphaprono, accueil">
-                        <img src={logo} alt="Alphaprono" />
-                    </a>
-                    <p className="muted">Pronostics sportifs analysés, coupons du jour et montante. Paiement Mobile Money.</p>
-                    <div className="social-links" aria-label="Réseaux sociaux">
-                        {SOCIALS.map((social) => (
-                            <a key={social.name} href={social.href} aria-label={social.name} title={social.name}>
-                                <i className={`bi ${social.icon}`} aria-hidden="true" />
-                            </a>
-                        ))}
-                    </div>
-                </div>
-                <div>
-                    <h4>Pronostics</h4>
-                    <a href="#coupons">Coupons gratuits</a>
-                    <a href="#vip-du-jour">Coupons VIP</a>
-                    <a href="#montante">Montante</a>
-                    <a href="#resultats">Résultats</a>
-                </div>
-                <div>
-                    <h4>Aide</h4>
-                    <a href="#faq">FAQ</a>
-                    <a href="#contact">Contact</a>
-                    <a href="#tarifs">Tarifs</a>
-                </div>
-                <div>
-                    <h4>Légal</h4>
-                    <a href="#cgu">CGU</a>
-                    <a href="#mentions">Mentions légales</a>
-                    <a href="#confidentialite">Confidentialité</a>
-                    <a href="#jeu-responsable">Jeu responsable</a>
-                </div>
-            </div>
-            <p className="wrap legal">
-                <b>18+</b> Les jeux d’argent sont interdits aux mineurs. Ne misez jamais plus que ce que vous pouvez perdre : les pronostics ne garantissent aucun gain. © {new Date().getFullYear()} Alphaprono
-            </p>
-        </footer>
-    );
-}
-
 function ChatMessage({ children, from = "bot" }) {
     return (
         <div className={`bot-message bot-message-${from}`}>
-            {/* Message de réponse provenant de l'API */}
+            {/* {from === "bot" && <span className="bot-avatar" aria-hidden="true">BR</span>} */}
             <div className="bot-message-bubble">{children}</div>
         </div>
     );
@@ -160,7 +108,6 @@ function SuggestedQuestions({ selectedQuestions, onSelect }) {
                 .map(({ question }) => (
                     <div className="bot-suggestion-item" key={question}>
                         <div className="bot-message bot-message-bot">
-                            {/* Pour l'ajout d'un avatar */}
                             {/* <span className="bot-avatar" aria-hidden="true">BR</span> */}
                             <button
                                 type="button"
@@ -335,55 +282,67 @@ function UserMessage({ children }) {
 export function BotPage({ botUrl = "#", theme = "light", onToggleTheme = () => {} }) {
     const [selectedPlatform, setSelectedPlatform] = useState("");
     const [messages, setMessages] = useState([]);
+    const chatScrollRef = useRef(null);
 
     const sendQuestion = (question) => {
         setMessages((current) => [...current, question]);
     };
+
+    useEffect(() => {
+        chatScrollRef.current?.scrollTo({
+            top: chatScrollRef.current.scrollHeight,
+            behavior: "smooth",
+        });
+    }, [messages]);
 
     return (
         <>
             <MainHeader theme={theme} onToggleTheme={onToggleTheme} />
             <main className="bot-page-shell">
                 <section className="bot-chat" aria-label="Assistant Boss Ram">
-                <AssistantHeader />
-                <div className="bot-chat-body">
-                    <ChatMessage>
-                        Bonjour ! Je suis Boss Ram. Écris ta question ou choisis une suggestion ci-dessous.
-                    </ChatMessage>
+                    <AssistantHeader />
+                    <div className="bot-chat-scroll" ref={chatScrollRef} aria-live="polite">
+                        <div className="bot-chat-body">
+                            <ChatMessage>
+                                Bonjour ! Je suis Boss Ram. Écris ta question ou choisis une suggestion ci-dessous.
+                            </ChatMessage>
 
-                    <SuggestedQuestions
-                        selectedQuestions={messages}
-                        onSelect={sendQuestion}
-                    />
-                    {messages.map((question) => (
-                        <div className="bot-message-turn" key={`${question}-${messages.indexOf(question)}`}>
-                            <UserMessage>{question}</UserMessage>
-                            <AnswerCard
-                                answer={SUGGESTED_QUESTIONS.find((item) => item.question === question)?.answer
-                                    || "Bonjour ! Je suis Boss Ram. Je peux vous aider à comprendre les étapes liées aux plateformes partenaires, aux codes promo, à l’inscription et à la vérification du compte."}
+                            <SuggestedQuestions
+                                selectedQuestions={messages}
+                                onSelect={sendQuestion}
                             />
+                            {messages.map((question, index) => (
+                                <div className="bot-message-turn" key={`${question}-${index}`}>
+                                    <UserMessage>{question}</UserMessage>
+                                    <AnswerCard
+                                        answer={SUGGESTED_QUESTIONS.find((item) => item.question === question)?.answer
+                                            || "Bonjour ! Je suis Boss Ram. Je peux vous aider à comprendre les étapes liées aux plateformes partenaires, aux codes promo, à l’inscription et à la vérification du compte."}
+                                    />
+                                </div>
+                            ))}
+
+                            <div className="bot-promotions">
+                                <span>R5BOT</span>
+                                <a href={botUrl} target="_blank" rel="noopener noreferrer">
+                                    <i className="bi bi-whatsapp" aria-hidden="true" />
+                                    Mon WhatsApp
+                                </a>
+                            </div>
+
+                            <PlatformSelector
+                                selectedPlatform={selectedPlatform}
+                                onSelect={setSelectedPlatform}
+                            />
+
+                            <AccountVerification />
                         </div>
-                    ))}
-
-                    <div className="bot-promotions">
-                        <span>R5BOT</span>
-                        <a href={botUrl} target="_blank" rel="noopener noreferrer">
-                            <i className="bi bi-whatsapp" aria-hidden="true" />
-                            Mon WhatsApp
-                        </a>
                     </div>
-
-                    <PlatformSelector
-                        selectedPlatform={selectedPlatform}
-                        onSelect={setSelectedPlatform}
-                    />
-
-                    <ChatComposer onSend={sendQuestion} />
-                    <AccountVerification />
-                </div>
+                    <div className="bot-composer-area">
+                        <ChatComposer onSend={sendQuestion} />
+                        <p>Réponses de démonstration — vérifiez les conditions auprès de la plateforme.</p>
+                    </div>
                 </section>
             </main>
-            <MainFooter />
         </>
     );
 }

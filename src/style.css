@@ -1774,6 +1774,7 @@ a {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 10px;
+    padding: 22px;
 }
 
 .ap .bot-composer input,
@@ -2125,6 +2126,203 @@ a {
         .ap .legal-page-intro { padding-top: 42px; }
         .ap .legal-document { padding-top: 12px; }
         .ap .legal-document-section { padding: 22px 18px; }
+    }
+
+    /* Interface de conversation */
+    .ap .bot-page-shell {
+        height: calc(100dvh - 94px);
+        min-height: 560px;
+        padding: 18px 20px 20px;
+    }
+
+    .ap .bot-chat {
+        display: flex;
+        width: min(100%, 860px);
+        height: 100%;
+        min-height: 0;
+        flex-direction: column;
+        border-radius: 18px;
+    }
+
+    .ap .bot-header {
+        flex: 0 0 auto;
+        min-height: 72px;
+        padding: 14px 18px;
+    }
+
+    .ap .bot-chat-scroll {
+        min-height: 0;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+    }
+
+    .ap .bot-chat-body {
+        gap: 16px;
+        padding: 20px;
+    }
+
+    .ap .bot-message {
+        align-items: flex-end;
+    }
+
+    .ap .bot-message-bot,
+    .ap .bot-message-user {
+        width: 100%;
+    }
+
+    .ap .bot-message-bot {
+        align-items: flex-end;
+    }
+
+    .ap .bot-message-bot .bot-message-bubble,
+    .ap .bot-suggestion-button,
+    .ap .bot-message-user .bot-message-bubble {
+        max-width: min(78%, 620px);
+        line-height: 1.45;
+    }
+
+    .ap .bot-message-bot .bot-message-bubble,
+    .ap .bot-suggestion-button {
+        border-radius: 18px 18px 18px 5px;
+    }
+
+    .ap .bot-message-user .bot-message-bubble {
+        border: 0;
+        color: var(--ac-tx);
+        background: var(--ac);
+    }
+
+    .ap .bot-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .ap .bot-suggestion-item {
+        gap: 0;
+    }
+
+    .ap .bot-suggestion-item .bot-message {
+        padding-left: 0;
+    }
+
+    .ap .bot-suggestion-button {
+        width: auto;
+        padding: 11px 14px;
+        border: 1px solid var(--ln);
+        color: var(--tx);
+        background: var(--bg);
+        font-size: 14px;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+
+    .ap .bot-suggestion-button:hover {
+        border-color: var(--ac);
+        background: color-mix(in srgb, var(--ac) 7%, var(--bg));
+        transform: translateY(-1px);
+    }
+
+    .ap .bot-suggestions {
+        gap: 10px;
+    }
+
+    .ap .bot-suggestions button {
+        padding: 11px 14px;
+    }
+
+    .ap .bot-composer-area {
+        flex: 0 0 auto;
+        padding: 12px 20px 14px;
+        border-top: 1px solid var(--ln);
+        background: var(--bg);
+    }
+
+    .ap .bot-composer-area > p {
+        margin: 7px 0 0;
+        color: var(--mu);
+        font-size: 11px;
+        text-align: center;
+    }
+
+    .ap .bot-composer {
+        align-items: center;
+        padding: 5px;
+        border: 1px solid var(--ln);
+        border-radius: 16px;
+        background: var(--sf);
+    }
+
+    .ap .bot-composer:focus-within {
+        border-color: var(--ac);
+        box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    .ap .bot-composer input {
+        border: 0;
+        background: transparent;
+    }
+
+    .ap .bot-composer input:focus {
+        outline: none;
+    }
+
+    .ap .bot-composer button {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+    }
+
+    .ap .bot-promotions {
+        padding-top: 4px;
+    }
+
+    .ap .bot-platforms,
+    .ap .bot-verification {
+        box-shadow: var(--sh);
+    }
+
+    @media (max-width: 620px) {
+        .ap .bot-page-shell {
+            height: calc(100dvh - 68px);
+            min-height: 500px;
+            padding: 0;
+        }
+
+        .ap .bot-chat {
+            width: 100%;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .ap .bot-header {
+            min-height: 64px;
+            padding: 11px 14px;
+        }
+
+        .ap .bot-header-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        .ap .bot-chat-body {
+            gap: 14px;
+            padding: 16px 12px;
+        }
+
+        .ap .bot-message-bot .bot-message-bubble,
+        .ap .bot-suggestion-button,
+        .ap .bot-message-user .bot-message-bubble {
+            max-width: calc(100% - 46px);
+        }
+
+        .ap .bot-composer-area {
+            padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        }
     }
     .ap .bot-chat { border-radius: 16px; }
     .ap .bot-chat-body { padding: 16px 12px; }

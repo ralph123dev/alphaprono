@@ -12,10 +12,10 @@ const NAV = [
 ];
 
 const SOCIALS = [
-    { name: "Facebook", icon: "bi-facebook", href: "#facebook" },
-    { name: "Instagram", icon: "bi-instagram", href: "#instagram" },
-    { name: "TikTok", icon: "bi-tiktok", href: "#tiktok" },
-    { name: "WhatsApp", icon: "bi-whatsapp", href: "#whatsapp" },
+    { name: "Facebook", icon: "bi-facebook", href: "https://www.facebook.com" },
+    { name: "Instagram", icon: "bi-instagram", href: "https://www.instagram.com" },
+    { name: "TikTok", icon: "bi-tiktok", href: "https://www.tiktok.com" },
+    { name: "WhatsApp", icon: "bi-whatsapp", href: "https://www.whatsapp.com" },
 ];
 
 function LegalHeader({ theme, onToggleTheme }) {
