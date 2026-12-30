@@ -1,37 +1,308 @@
-export function BotPage({ botUrl = "#" }) {
-    return (
-        <section className="wrap bot-page">
-            <div className="bot-hero">
-                <span className="social-eyebrow">Assistant Alphaprono</span>
-                <h1 className="h2">Le bot est à votre service</h1>
-                <p className="sub">
-                    Accédez rapidement aux informations et aux services proposés par le bot.
-                    Le lien d’ouverture est configuré depuis le composant utilisé dans main.jsx.
-                </p>
-                <a
-                    className="btn"
-                    href={botUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    Ouvrir le bot
-                </a>
-            </div>
+import { useState } from "react";
+import logo from "./assets/img/logo.png";
 
-            <div className="grid3">
-                <article className="card">
-                    <h3>Suivi quotidien</h3>
-                    <p>Retrouvez les informations utiles pour suivre les coupons et les résultats.</p>
-                </article>
-                <article className="card">
-                    <h3>Accès rapide</h3>
-                    <p>Ouvrez le bot dans un nouvel onglet sans quitter Alphaprono.</p>
-                </article>
-                <article className="card">
-                    <h3>Disponible à tout moment</h3>
-                    <p>Consultez le bot dès que vous souhaitez vérifier une information.</p>
-                </article>
+const NAV = [
+    ["Accueil", "#top"],
+    ["Coupons", "#coupons"],
+    ["Montante", "#montante"],
+    ["VIP", "#vip"],
+    ["Résultats", "#resultats"],
+    ["Tarifs", "#tarifs"],
+    ["Bot", "#bot"],
+];
+
+const SOCIALS = [
+    { name: "Facebook", icon: "bi-facebook", href: "#facebook" },
+    { name: "Instagram", icon: "bi-instagram", href: "#instagram" },
+    { name: "TikTok", icon: "bi-tiktok", href: "#tiktok" },
+    { name: "WhatsApp", icon: "bi-whatsapp", href: "#whatsapp" },
+];
+
+const SUGGESTED_QUESTIONS = [
+    "Comment configurer le bot de Crash ?",
+    "Comment gagner à Apple of Fortune ?",
+    "Comment gagner au Jeu des Dés ?",
+    "Comment s'inscrire ?",
+];
+
+const PLATFORMS = [
+    { name: "1XBET", short: "1X", tone: "blue" },
+    { name: "MELBET", short: "M", tone: "yellow" },
+    { name: "BETWINNER", short: "BW", tone: "green" },
+];
+
+function AssistantHeader({ status = "En ligne" }) {
+    return (
+        <header className="bot-header">
+            <span className="bot-header-icon" aria-hidden="true">
+                <i className="bi bi-stars" />
+            </span>
+            <div>
+                <strong>Boss Ram</strong>
+                <small><span className="bot-status-dot" />{status}</small>
             </div>
+        </header>
+    );
+}
+
+function MainHeader({ theme, onToggleTheme }) {
+    const [menu, setMenu] = useState(false);
+    const [currentHash] = useState(() => window.location.hash);
+
+    return (
+        <header className="head">
+            <a className="logo" href="#top" aria-label="Alphaprono, accueil">
+                <img src={logo} alt="Alphaprono" />
+            </a>
+            <nav className={menu ? "nav open" : "nav"}>
+                {NAV.map(([label, href]) => (
+                    <a
+                        key={label}
+                        href={href}
+                        aria-current={currentHash === href ? "page" : undefined}
+                        onClick={() => setMenu(false)}
+                    >
+                        {label}
+                    </a>
+                ))}
+            </nav>
+            <a className="btn ghost sm login" href="#connexion">Connexion</a>
+            <button
+                className="themebtn"
+                onClick={onToggleTheme}
+                aria-label={theme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"}
+            >
+                {theme === "dark" ? "☀" : "☾"}
+            </button>
+            <button
+                className="burger"
+                aria-label="Menu"
+                aria-expanded={menu}
+                onClick={() => setMenu((open) => !open)}
+            >
+                ☰
+            </button>
+        </header>
+    );
+}
+
+function MainFooter() {
+    return (
+        <footer className="foot">
+            <div className="wrap fgrid">
+                <div>
+                    <a className="logo" href="#top" aria-label="Alphaprono, accueil">
+                        <img src={logo} alt="Alphaprono" />
+                    </a>
+                    <p className="muted">Pronostics sportifs analysés, coupons du jour et montante. Paiement Mobile Money.</p>
+                    <div className="social-links" aria-label="Réseaux sociaux">
+                        {SOCIALS.map((social) => (
+                            <a key={social.name} href={social.href} aria-label={social.name} title={social.name}>
+                                <i className={`bi ${social.icon}`} aria-hidden="true" />
+                            </a>
+                        ))}
+                    </div>
+                </div>
+                <div>
+                    <h4>Pronostics</h4>
+                    <a href="#coupons">Coupons gratuits</a>
+                    <a href="#vip-du-jour">Coupons VIP</a>
+                    <a href="#montante">Montante</a>
+                    <a href="#resultats">Résultats</a>
+                </div>
+                <div>
+                    <h4>Aide</h4>
+                    <a href="#faq">FAQ</a>
+                    <a href="#contact">Contact</a>
+                    <a href="#tarifs">Tarifs</a>
+                </div>
+                <div>
+                    <h4>Légal</h4>
+                    <a href="#cgu">CGU</a>
+                    <a href="#mentions">Mentions légales</a>
+                    <a href="#confidentialite">Confidentialité</a>
+                    <a href="#jeu-responsable">Jeu responsable</a>
+                </div>
+            </div>
+            <p className="wrap legal">
+                <b>18+</b> Les jeux d’argent sont interdits aux mineurs. Ne misez jamais plus que ce que vous pouvez perdre : les pronostics ne garantissent aucun gain. © {new Date().getFullYear()} Alphaprono
+            </p>
+        </footer>
+    );
+}
+
+function ChatMessage({ children, from = "bot" }) {
+    return (
+        <div className={`bot-message bot-message-${from}`}>
+            {from === "bot" && <span className="bot-avatar" aria-hidden="true">BR</span>}
+            <div className="bot-message-bubble">{children}</div>
+        </div>
+    );
+}
+
+function SuggestedQuestions({ onSelect }) {
+    return (
+        <div className="bot-suggestions" aria-label="Questions suggérées">
+            {SUGGESTED_QUESTIONS.map((question) => (
+                <button type="button" key={question} onClick={() => onSelect(question)}>
+                    {question}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function PlatformSelector({ selectedPlatform, onSelect }) {
+    return (
+        <section className="bot-platforms" aria-labelledby="bot-platform-title">
+            <div className="bot-section-heading">
+                <h2 id="bot-platform-title">Plateformes &amp; code promo</h2>
+                <button type="button" onClick={() => onSelect("")}>Réduire</button>
+            </div>
+            <div className="bot-platform-list">
+                {PLATFORMS.map((platform) => (
+                    <button
+                        type="button"
+                        className={selectedPlatform === platform.name ? "selected" : ""}
+                        key={platform.name}
+                        onClick={() => onSelect(platform.name)}
+                    >
+                        <span className={`bot-platform-logo ${platform.tone}`}>{platform.short}</span>
+                        {platform.name}
+                    </button>
+                ))}
+            </div>
+            {selectedPlatform && (
+                <p className="bot-selected-platform">
+                    Plateforme sélectionnée : <strong>{selectedPlatform}</strong>
+                </p>
+            )}
         </section>
+    );
+}
+
+function AccountVerification() {
+    const [accountId, setAccountId] = useState("");
+    const [fileName, setFileName] = useState("");
+
+    return (
+        <details className="bot-verification" open>
+            <summary>
+                <span className="bot-verification-icon" aria-hidden="true">✓</span>
+                <span><strong>Vérification du compte</strong><small>Étape 1 sur 2</small></span>
+                <i className="bi bi-chevron-up" aria-hidden="true" />
+            </summary>
+            <div className="bot-verification-content">
+                <label htmlFor="bot-account-id">ID de ton compte</label>
+                <input
+                    id="bot-account-id"
+                    value={accountId}
+                    onChange={(event) => setAccountId(event.target.value)}
+                    placeholder="Ex : 1331268109"
+                    inputMode="numeric"
+                />
+                <label className="bot-upload">
+                    <i className="bi bi-camera" aria-hidden="true" />
+                    <strong>{fileName || "Ajouter ma capture d'inscription"}</strong>
+                    <small>{fileName ? "Capture sélectionnée" : "JPG ou PNG"}</small>
+                    <input
+                        type="file"
+                        accept="image/jpeg,image/png"
+                        onChange={(event) => setFileName(event.target.files?.[0]?.name || "")}
+                    />
+                </label>
+                <button className="bot-verification-button" type="button" disabled={!accountId || !fileName}>
+                    Vérifier ma capture
+                </button>
+                <p className="bot-upload-note">
+                    Ton image est utilisée uniquement pour vérifier ton compte.
+                </p>
+            </div>
+        </details>
+    );
+}
+
+function ChatComposer({ onSend }) {
+    const [message, setMessage] = useState("");
+
+    const submit = (event) => {
+        event.preventDefault();
+        const question = message.trim();
+        if (!question) return;
+        onSend(question);
+        setMessage("");
+    };
+
+    return (
+        <form className="bot-composer" onSubmit={submit}>
+            <input
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="Écris ta question..."
+                aria-label="Écrire une question au bot"
+            />
+            <button type="submit" aria-label="Envoyer la question" disabled={!message.trim()}>
+                <i className="bi bi-send-fill" aria-hidden="true" />
+            </button>
+        </form>
+    );
+}
+
+function AnswerCard({ question }) {
+    const answer = question === "Comment s'inscrire ?"
+        ? "Inscris-toi chez un bookmaker partenaire avec le code promo R5BOT, puis effectue un premier dépôt conforme aux conditions de la plateforme."
+        : "Choisis une plateforme partenaire, ouvre le bot et suis les instructions affichées pour cette fonctionnalité.";
+
+    return (
+        <ChatMessage>
+            <strong>{question}</strong>
+            <p>{answer}</p>
+            <small>Réponse de démonstration.</small>
+        </ChatMessage>
+    );
+}
+
+export function BotPage({ botUrl = "#", theme = "light", onToggleTheme = () => {} }) {
+    const [selectedPlatform, setSelectedPlatform] = useState("");
+    const [messages, setMessages] = useState([]);
+
+    const sendQuestion = (question) => {
+        setMessages((current) => [...current, question]);
+    };
+
+    return (
+        <>
+            <MainHeader theme={theme} onToggleTheme={onToggleTheme} />
+            <main className="bot-page-shell">
+                <section className="bot-chat" aria-label="Assistant Boss Ram">
+                <AssistantHeader />
+                <div className="bot-chat-body">
+                    <ChatMessage>
+                        Bonjour ! Je suis Boss Ram. Écris ta question ou choisis une suggestion ci-dessous.
+                    </ChatMessage>
+
+                    <SuggestedQuestions onSelect={sendQuestion} />
+                    {messages.map((question) => <AnswerCard key={`${question}-${messages.indexOf(question)}`} question={question} />)}
+
+                    <div className="bot-promotions">
+                        <span>R5BOT</span>
+                        <a href={botUrl} target="_blank" rel="noopener noreferrer">
+                            <i className="bi bi-whatsapp" aria-hidden="true" />
+                            Mon WhatsApp
+                        </a>
+                    </div>
+
+                    <PlatformSelector
+                        selectedPlatform={selectedPlatform}
+                        onSelect={setSelectedPlatform}
+                    />
+
+                    <ChatComposer onSend={sendQuestion} />
+                    <AccountVerification />
+                </div>
+                </section>
+            </main>
+            <MainFooter />
+        </>
     );
 }

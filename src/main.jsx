@@ -380,9 +380,13 @@ export function Alphaprono() {
 
     if (currentHash === "#bot") {
         return (
-            <main className="ap" data-theme={theme || undefined}>
-                <BotPage botUrl="COLLEZ_ICI_L_URL_DU_BOT" />
-            </main>
+            <div className="ap" data-theme={theme || undefined}>
+                <BotPage
+                    botUrl="https://bot-presured.com/"
+                    theme={theme}
+                    onToggleTheme={toggleTheme}
+                />
+            </div>
         );
     }
 
