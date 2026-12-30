@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BotPage } from "./bot";
+import { LegalPage } from "./legal";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import logo from "./assets/img/logo.png";
 import melbetLogo from "./assets/img/melbet.jpeg";
@@ -386,6 +387,14 @@ export function Alphaprono() {
                     theme={theme}
                     onToggleTheme={toggleTheme}
                 />
+            </div>
+        );
+    }
+
+    if (["#cgu", "#mentions", "#confidentialite", "#jeu-responsable"].includes(currentHash)) {
+        return (
+            <div className="ap" data-theme={theme || undefined}>
+                <LegalPage theme={theme} onToggleTheme={toggleTheme} />
             </div>
         );
     }

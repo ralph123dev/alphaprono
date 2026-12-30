@@ -2020,6 +2020,112 @@ a {
 
 @media (max-width: 620px) {
     .ap .bot-page-shell { padding: 12px 10px 32px; }
+
+    .ap .legal-page {
+        min-height: 100vh;
+        background: var(--bg);
+    }
+
+    .ap .legal-page-intro {
+        padding-top: 72px;
+        padding-bottom: 24px;
+    }
+
+    .ap .legal-page-intro h1 {
+        max-width: 760px;
+        margin: 12px 0 16px;
+        font-size: clamp(38px, 6vw, 64px);
+    }
+
+    .ap .legal-page-intro .sub {
+        max-width: 760px;
+    }
+
+    .ap .legal-page-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+    }
+
+    .ap .legal-page-nav a {
+        padding: 10px 14px;
+        border: 1px solid var(--ln);
+        border-radius: 10px;
+        color: var(--tx);
+        background: var(--sf);
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .ap .legal-page-nav a:hover {
+        border-color: var(--ac);
+        color: var(--ac);
+    }
+
+    .ap .legal-update {
+        margin-top: 18px;
+        color: var(--mu);
+        font-size: 13px;
+    }
+
+    .ap .legal-document {
+        display: grid;
+        gap: 26px;
+        padding-top: 24px;
+        padding-bottom: 72px;
+    }
+
+    .ap .legal-document-section {
+        scroll-margin-top: 24px;
+        padding: clamp(24px, 5vw, 42px);
+        border: 1px solid var(--ln);
+        border-radius: 18px;
+        background: var(--sf);
+    }
+
+    .ap .legal-document-section h2 {
+        margin: 10px 0 26px;
+        font-size: clamp(28px, 4vw, 38px);
+    }
+
+    .ap .legal-document-section h3 {
+        margin: 26px 0 8px;
+        font-size: 18px;
+    }
+
+    .ap .legal-document-section p,
+    .ap .legal-document-section li {
+        color: var(--mu);
+    }
+
+    .ap .legal-document-section p {
+        margin: 8px 0;
+    }
+
+    .ap .legal-document-section ul {
+        margin: 10px 0 18px;
+        padding-left: 22px;
+    }
+
+    .ap .legal-alert,
+    .ap .legal-warning {
+        padding: 18px;
+        border: 1px solid color-mix(in srgb, var(--wn), transparent 45%);
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--wn) 10%, var(--sf));
+    }
+
+    .ap .legal-alert p,
+    .ap .legal-warning p {
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 620px) {
+        .ap .legal-page-intro { padding-top: 42px; }
+        .ap .legal-document { padding-top: 12px; }
+        .ap .legal-document-section { padding: 22px 18px; }
+    }
     .ap .bot-chat { border-radius: 16px; }
     .ap .bot-chat-body { padding: 16px 12px; }
     .ap .bot-message-bubble { max-width: 88%; }
