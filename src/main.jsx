@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BotPage } from "./bot";
 import { LegalPage } from "./legal";
+import { Dashboard } from "./dashboard";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import logo from "./assets/img/logo.png";
 import melbetLogo from "./assets/img/melbet.jpeg";
@@ -74,6 +75,8 @@ const COUPON_FIXTURES = [
     { id: "c1", dayOffset: 1, sport: "football", access: "vip", status: "upcoming", time: "20:45", title: "Combiné à deux sélections", picks: [["FC Plateau – Athletic Delta", "Résultat", "Victoire domicile", 1.75], ["Étoile du Nord – Union Rivière", "Moins de 3,5 buts", "Oui", 1.4]], analysis: "Analyse du combiné réservée aux abonnés.", code: "AP-VD201" },
 ];
 const UNIT_PRICE = 2000;
+const ADMIN_EMAIL = "betb285@gmail.com";
+const ADMIN_PASSWORD = "Alpha123";
 
 const fcfa = (amount) => amount == null ? "—" : `${amount.toLocaleString("fr-FR").replace(/\u202f/g, " ")} FCFA`;
 
@@ -93,6 +96,21 @@ function getTotalOdds(picks) {
     return picks.reduce((total, pick) => total * pick[3], 1);
 }
 
+function useBrowserState(key, initialValue) {
+    const [value, setValue] = useState(() => {
+        try {
+            const saved = localStorage.getItem(key);
+            return saved ? JSON.parse(saved) : initialValue;
+        } catch {
+            return initialValue;
+        }
+    });
+    useEffect(() => {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch { }
+    }, [key, value]);
+    return [value, setValue];
+}
+
 function calculateMontante(etapes) {
     let mise = MONTANTE_DEPART;
     return etapes.map((etape, index) => {
@@ -103,9 +121,9 @@ function calculateMontante(etapes) {
     });
 }
 
-function CouponPage({ dayOffset, setDayOffset, sport, setSport, vipActive, unlockedCoupons, onBuy, onCopy, copied }) {
+function CouponPage({ coupons, dayOffset, setDayOffset, sport, setSport, vipActive, unlockedCoupons, onBuy, onCopy, copied }) {
     const activeDay = getCouponDay(dayOffset);
-    const selectedDay = COUPON_FIXTURES.filter((coupon) => coupon.dayOffset === dayOffset);
+    const selectedDay = coupons.filter((coupon) => coupon.dayOffset === dayOffset);
     const visibleCoupons = selectedDay.filter((coupon) => sport === "all" || coupon.sport === sport);
     const openCount = selectedDay.filter((coupon) => coupon.access === "free" || vipActive || unlockedCoupons.includes(coupon.id)).length;
     const lockedCount = selectedDay.length - openCount;
@@ -117,7 +135,7 @@ function CouponPage({ dayOffset, setDayOffset, sport, setSport, vipActive, unloc
         <div className="coupon-days" role="group" aria-label="Choisir le jour">
             {[-2, -1, 0, 1, 2].map((offset) => {
                 const day = getCouponDay(offset);
-                const count = COUPON_FIXTURES.filter((coupon) => coupon.dayOffset === offset).length;
+                const count = coupons.filter((coupon) => coupon.dayOffset === offset).length;
                 return <button className="coupon-day" key={offset} type="button" aria-pressed={dayOffset === offset} onClick={() => setDayOffset(offset)}><b>{day.label}</b><small>{day.shortDate}</small><i>{count}</i></button>;
             })}
         </div>
@@ -158,9 +176,9 @@ function AnimatedProgress({ value }) {
     return <div className="bar" role="progressbar" aria-label="Étapes validées de la montante" aria-valuenow={value} aria-valuemin="0" aria-valuemax="100"><i style={{ width: `${displayValue}%` }} /></div>;
 }
 
-function MontantePage() {
+function MontantePage({ stages }) {
     const [vip, setVip] = useState(false);
-    const lignes = calculateMontante(MONTANTE_STAGES);
+    const lignes = calculateMontante(stages);
     const gagnees = lignes.filter((ligne) => ligne.statut === "gagne");
     const capital = lignes.some((ligne) => ligne.statut === "perdu") ? 0 : gagnees.at(-1)?.gain ?? MONTANTE_DEPART;
     const objectif = lignes.every((ligne) => ligne.gain != null) ? lignes.at(-1).gain : null;
@@ -194,14 +212,14 @@ function MontantePage() {
     </div>;
 }
 
-function VipPage({ onBuy }) {
-    const dailyPass = DATA.plans[0];
+function VipPage({ onBuy, plans }) {
+    const dailyPass = plans[0];
     const breakEven = Math.floor(dailyPass.price / UNIT_PRICE) + 1;
 
     return <div className="wrap vip-page">
         <h1 className="h2">Espace VIP</h1>
         <p className="sub">Les coupons VIP ouvrent les sélections et leurs analyses. Choisis la durée qui correspond à ta façon de suivre les matchs.</p>
-        <section className="vip-page-section" aria-labelledby="vip-plans-title"><h2 id="vip-plans-title">Choisis ta formule</h2><div className="vip-plan-list">{DATA.plans.map((plan) => {
+        <section className="vip-page-section" aria-labelledby="vip-plans-title"><h2 id="vip-plans-title">Choisis ta formule</h2><div className="vip-plan-list">{plans.map((plan) => {
             const days = plan.id === "jour" ? 1 : plan.id === "semaine" ? 7 : plan.id === "quinzaine" ? 14 : 30;
             const saving = plan.old ? plan.old - plan.price : 0;
             const discount = plan.old ? Math.round((saving / plan.old) * 100) : 0;
@@ -290,6 +308,12 @@ export function Alphaprono() {
     const [couponSport, setCouponSport] = useState("all");
     const [vipActive, setVipActive] = useState(false);
     const [unlockedCoupons, setUnlockedCoupons] = useState([]);
+    const [coupons, setCoupons] = useBrowserState("ap_coupons", COUPON_FIXTURES);
+    const [montanteStages, setMontanteStages] = useBrowserState("ap_montante_stages", MONTANTE_STAGES);
+    const [plans, setPlans] = useBrowserState("ap_plans", DATA.plans);
+    const [authUser, setAuthUser] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("ap_admin_session") || "null"); } catch { return null; }
+    });
     const [paymentOffer, setPaymentOffer] = useState(null);
     const [paymentPhone, setPaymentPhone] = useState("");
     const [authMessage, setAuthMessage] = useState("");
@@ -324,9 +348,14 @@ export function Alphaprono() {
         } catch { }
     };
 
-    const { stats } = DATA;
     const [dateInfo, setDateInfo] = useState(() => getDateInfo());
-    const todayCoupons = COUPON_FIXTURES.filter((coupon) => coupon.dayOffset === 0);
+    const todayCoupons = coupons.filter((coupon) => coupon.dayOffset === 0);
+    const settledCoupons = coupons.filter((coupon) => coupon.status === "won" || coupon.status === "lost");
+    const stats = {
+        rate: settledCoupons.length ? Math.round((settledCoupons.filter((coupon) => coupon.status === "won").length / settledCoupons.length) * 100) : 0,
+        published: coupons.length,
+        avgOdds: settledCoupons.length ? settledCoupons.reduce((sum, coupon) => sum + getTotalOdds(coupon.picks), 0) / settledCoupons.length : 0,
+    };
 
     const beginPayment = (offer) => {
         setPaymentOffer(offer);
@@ -345,7 +374,29 @@ export function Alphaprono() {
 
     const submitAuth = (event) => {
         event.preventDefault();
-        setAuthMessage("Mode démonstration : aucun compte n’a été créé et aucune connexion n’a été effectuée.");
+        if (currentHash === "#inscription") {
+            setAuthMessage("La création de compte n’est pas activée. Utilisez le compte administrateur pour vous connecter.");
+            return;
+        }
+        const form = new FormData(event.currentTarget);
+        const email = String(form.get("email") || "").trim().toLowerCase();
+        const password = String(form.get("password") || "");
+        if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
+            setAuthMessage("Email ou mot de passe incorrect.");
+            return;
+        }
+        const user = { email };
+        setAuthUser(user);
+        try { localStorage.setItem("ap_admin_session", JSON.stringify(user)); } catch { }
+        setAuthMessage("");
+        window.location.hash = "#dashboard";
+    };
+
+    const logout = () => {
+        setAuthUser(null);
+        try { localStorage.removeItem("ap_admin_session"); } catch { }
+        setAuthMessage("");
+        window.location.hash = "#connexion";
     };
 
     useEffect(() => {
@@ -353,6 +404,10 @@ export function Alphaprono() {
         window.addEventListener("hashchange", syncHash);
         return () => window.removeEventListener("hashchange", syncHash);
     }, []);
+
+    useEffect(() => {
+        if (currentHash === "#dashboard" && !authUser) window.location.hash = "#connexion";
+    }, [authUser, currentHash]);
 
     useEffect(() => {
         if (!paymentOffer && !selectedProof) return undefined;
@@ -399,6 +454,10 @@ export function Alphaprono() {
         );
     }
 
+    if (currentHash === "#dashboard" && authUser) {
+        return <div className="ap" data-theme={theme || undefined}><Dashboard email={authUser.email} coupons={coupons} setCoupons={setCoupons} stages={montanteStages} setStages={setMontanteStages} plans={plans} setPlans={setPlans} onLogout={logout} /></div>;
+    }
+
     return (
         <div className="ap" id="top" data-theme={theme || undefined}>
             {bannerOpen && <div className="banner"><span>{DATA.banner}</span><button aria-label="Fermer l’annonce" onClick={() => setBannerOpen(false)}>×</button></div>}
@@ -408,13 +467,13 @@ export function Alphaprono() {
                 <nav className={menu ? "nav open" : "nav"}>
                     {NAV.map(([label, href]) => <a key={label} href={href} aria-current={currentHash === href ? "page" : undefined} onClick={() => setMenu(false)}>{label}</a>)}
                 </nav>
-                <a className="btn ghost sm login" href="#connexion" onClick={() => setAuthMessage("")}>Connexion</a>
+                {authUser ? <a className="btn ghost sm login" href="#dashboard">Tableau de bord</a> : <a className="btn ghost sm login" href="#connexion" onClick={() => setAuthMessage("")}>Connexion</a>}
                 <button className="themebtn" onClick={toggleTheme} aria-label={theme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"}>{theme === "dark" ? "☀" : "☾"}</button>
                 <button className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>☰</button>
             </header>
 
             <main>
-                {currentHash === "#connexion" || currentHash === "#inscription" ? <AuthPage isSignup={currentHash === "#inscription"} message={authMessage} onSubmit={submitAuth} /> : currentHash === "#coupons" ? <CouponPage dayOffset={couponDayOffset} setDayOffset={setCouponDayOffset} sport={couponSport} setSport={setCouponSport} vipActive={vipActive} unlockedCoupons={unlockedCoupons} onBuy={beginPayment} onCopy={copy} copied={copied} /> : currentHash === "#vip" ? <VipPage onBuy={beginPayment} /> : currentHash === "#montante" ? <MontantePage /> : <>
+                {currentHash === "#connexion" || currentHash === "#inscription" ? <AuthPage isSignup={currentHash === "#inscription"} message={authMessage} onSubmit={submitAuth} /> : currentHash === "#coupons" ? <CouponPage coupons={coupons} dayOffset={couponDayOffset} setDayOffset={setCouponDayOffset} sport={couponSport} setSport={setCouponSport} vipActive={vipActive} unlockedCoupons={unlockedCoupons} onBuy={beginPayment} onCopy={copy} copied={copied} /> : currentHash === "#vip" ? <VipPage onBuy={beginPayment} plans={plans} /> : currentHash === "#montante" ? <MontantePage stages={montanteStages} /> : <>
                     <section className="hero wrap">
                         <div>
                             <h1>Des pronostics qu’on peut vérifier.</h1>
@@ -471,7 +530,7 @@ export function Alphaprono() {
 
                     <section className="wrap" id="tarifs">
                         <h2 className="h2">Votre pass, votre rythme</h2><p className="sub">À la journée ou sur plusieurs semaines. Comparez avant de choisir.</p>
-                        <div className="plans">{DATA.plans.map((plan) => <div key={plan.id} className={`card plan${plan.popular ? " pop" : ""}`}>{plan.popular && <em>Le plus choisi</em>}<h3>{plan.name}</h3><div className="price"><b>{fcfa(plan.price)}</b> <span>/ {plan.per}</span></div>{plan.old && <p className="muted"><s>{fcfa(plan.old)}</s> · vous économisez {fcfa(plan.old - plan.price)}</p>}<ul>{plan.perks.map((perk) => <li key={perk}>{perk}</li>)}</ul><button className="btn sm" type="button" onClick={() => beginPayment({ type: "plan", planId: plan.id })}>Choisir ce pass</button></div>)}</div>
+                        <div className="plans">{plans.map((plan) => <div key={plan.id} className={`card plan${plan.popular ? " pop" : ""}`}>{plan.popular && <em>Le plus choisi</em>}<h3>{plan.name}</h3><div className="price"><b>{fcfa(plan.price)}</b> <span>/ {plan.per}</span></div>{plan.old && <p className="muted"><s>{fcfa(plan.old)}</s> · vous économisez {fcfa(plan.old - plan.price)}</p>}<ul>{plan.perks.map((perk) => <li key={perk}>{perk}</li>)}</ul><button className="btn sm" type="button" onClick={() => beginPayment({ type: "plan", planId: plan.id })}>Choisir ce pass</button></div>)}</div>
                     </section>
 
                     <section className="wrap"><h2 className="h2">Activer le VIP en 3 étapes</h2><ol className="steps"><li><b>Choisissez un pass</b><span>Jour, semaine ou mois.</span></li><li><b>Saisissez votre numéro</b><span>Puis votre opérateur Mobile Money.</span></li><li><b>Validez sur le téléphone</b><span>L’accès s’ouvre après la confirmation de l’opérateur.</span></li></ol></section>
@@ -484,7 +543,7 @@ export function Alphaprono() {
 
             <footer className="foot"><div className="wrap fgrid"><div><a className="logo" href="#top" aria-label="Alphaprono, accueil"><img src={logo} alt="Alphaprono" /></a><p className="muted">Pronostics sportifs analysés, coupons du jour et montante. Paiement Mobile Money.</p><div className="social-links" aria-label="Réseaux sociaux">{SOCIALS.map((social) => <a key={social.name} href={social.href} aria-label={social.name} title={social.name}><i className={`bi ${social.icon}`} aria-hidden="true" /></a>)}</div></div><div><h4>Pronostics</h4><a href="#coupons">Coupons gratuits</a><a href="#vip-du-jour">Coupons VIP</a><a href="#montante">Montante</a><a href="#resultats">Résultats</a></div><div><h4>Aide</h4><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#tarifs">Tarifs</a></div><div><h4>Légal</h4><a href="#cgu">CGU</a><a href="#mentions">Mentions légales</a><a href="#confidentialite">Confidentialité</a><a href="#jeu-responsable">Jeu responsable</a></div></div><p className="wrap legal"><b>18+</b> Les jeux d’argent sont interdits aux mineurs. Ne misez jamais plus que ce que vous pouvez perdre : les pronostics ne garantissent aucun gain. © {dateInfo.year} Alphaprono</p></footer>
 
-            {paymentOffer && <div className="notice-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setPaymentOffer(null); }}><form className="notice-modal payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-title" onSubmit={completePayment}><button className="notice-close" type="button" aria-label="Fermer" onClick={() => setPaymentOffer(null)}><i className="bi bi-x-lg" aria-hidden="true" /></button><div className="notice-icon"><i className="bi bi-phone" aria-hidden="true" /></div><span className="social-eyebrow">Paiement de démonstration</span><h2 id="payment-title">{paymentOffer.type === "unit" ? "Débloquer un coupon VIP" : `Activer ${DATA.plans.find((plan) => plan.id === paymentOffer.planId)?.name}`}</h2><label htmlFor="payment-phone">Numéro Mobile Money<input id="payment-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="6XX XX XX XX" minLength="8" required value={paymentPhone} onChange={(event) => setPaymentPhone(event.target.value)} /></label><p className="payment-note">Aucun paiement réel n’est effectué. Cette simulation ouvre les coupons pour tester le parcours.</p><button className="btn" type="submit">Simuler le paiement</button></form></div>}
+            {paymentOffer && <div className="notice-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setPaymentOffer(null); }}><form className="notice-modal payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-title" onSubmit={completePayment}><button className="notice-close" type="button" aria-label="Fermer" onClick={() => setPaymentOffer(null)}><i className="bi bi-x-lg" aria-hidden="true" /></button><div className="notice-icon"><i className="bi bi-phone" aria-hidden="true" /></div><span className="social-eyebrow">Paiement de démonstration</span><h2 id="payment-title">{paymentOffer.type === "unit" ? "Débloquer un coupon VIP" : `Activer ${plans.find((plan) => plan.id === paymentOffer.planId)?.name}`}</h2><label htmlFor="payment-phone">Numéro Mobile Money<input id="payment-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="6XX XX XX XX" minLength="8" required value={paymentPhone} onChange={(event) => setPaymentPhone(event.target.value)} /></label><p className="payment-note">Aucun paiement réel n’est effectué. Cette simulation ouvre les coupons pour tester le parcours.</p><button className="btn" type="submit">Simuler le paiement</button></form></div>}
 
             {selectedProof && <div className="notice-overlay ticket-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setSelectedProof(null); }}><div className="ticket-modal" role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title"><div className="ticket-modal-heading"><div><span className="social-eyebrow">Ticket validé</span><h2 id="ticket-modal-title">{selectedProof.label}</h2></div><button className="notice-close" type="button" aria-label="Fermer l’image" onClick={() => setSelectedProof(null)}><i className="bi bi-x-lg" aria-hidden="true" /></button></div><img className="ticket-preview" src={selectedProof.src} alt={selectedProof.label} /></div></div>}
 
